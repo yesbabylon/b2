@@ -205,6 +205,7 @@ During FMT initialization, `conf/instance/fmt/prepare.php` optionally reads `/ro
 | ├── `api.md`                              | API documentation.                                         |
 | ├── `cli-memo.md`                         | CLI memo for `run.sh` routes/actions and examples.         |
 | ├── `docker-image-versioning.md`          | Docker image versioning and lifecycle policy.              |
+| ├── `instance-migration.md`               | Instance migration and offline recovery guide.             |
 | └── `folder-structure-proposals.md`       | Repository organization improvement proposals.             |
 | `keyring/`                                | Directory containing cryptographic keys.                   |
 | ├── `gpg-private-key.pgp`                 | Private GPG key.                                           |

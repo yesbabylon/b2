@@ -452,6 +452,12 @@ A new image revision follows this sequence:
 10. **Deploy:** progressively align existing instances with the current
     revision.
 
+In the current implementation, publishing a build directory or creating its
+local image does not promote that revision. Promotion is made explicit by
+changing the image reference selected by the relevant `docker-compose.yml`.
+The repository may therefore contain a newer, unpromoted revision alongside
+the revision still selected by instance or infrastructure templates.
+
 ### Version inspection
 
 Run checks against the built image before publication. Relevant commands
@@ -493,6 +499,20 @@ promoted, existing instances are progressively updated to it.
 
 Historical revisions remain available while an active instance, rollback
 procedure, backup or restore procedure still depends on them.
+
+Some instance templates provide an `ensure-b2-images.sh` helper. Before the
+instance is started, the helper reads the `b2-*` references resolved by Docker
+Compose, checks whether each image exists locally, and runs the matching
+`conf/docker/images/<application>/<revision>/build.sh` when it is absent. It
+then verifies that the expected tag was created.
+
+This local build fallback is not an offline recovery guarantee. Building may
+require access to the upstream image, operating-system package repositories and
+other network resources. For registry-independent recovery, preserve and load a
+stack backup created while the required images are still available.
+
+See [B2 instance migration and offline recovery](instance-migration.md) for the
+separate roles of image backups, data backups and host configuration.
 
 ## Retention and cleanup
 

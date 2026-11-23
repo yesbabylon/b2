@@ -46,6 +46,29 @@ require access to the Docker daemon.
 | `host-swap-enable.sh` | `[SIZE]` | Create or enable persistent swap; the default size is `2G`. | root |
 | `host-swap-resize.sh` | `SIZE` | Resize persistent swap with rollback on failure. | root |
 
+## Docker image archive formats
+
+`host-docker_images-export.sh` passes all requested references to one
+`docker save` command and compresses that stream with gzip. Its matching import
+tool accepts that direct Docker tar archive, compressed or uncompressed:
+
+```bash
+./tools/host-docker_images-export.sh images.tar.gz \
+  b2-equal:2.0-r2 mysql:5.7.44 phpmyadmin/phpmyadmin:5.2.1
+
+./tools/host-docker_images-import.sh images.tar.gz
+```
+
+An instance stack backup created by `/instance/backup-stack` has a different
+outer format: it is a compressed tar archive containing one independent Docker
+`.tar` per image. Do not pass that outer archive to
+`host-docker_images-import.sh`. Import it through
+`/instance/import-backup-stack`, then load its missing images through
+`/instance/integrate-backup-stack`.
+
+See [B2 instance migration and offline recovery](../DOC/instance-migration.md)
+for the complete recovery workflow and its limits.
+
 ## Instance tools
 
 | Tool | Arguments | Purpose | Access |

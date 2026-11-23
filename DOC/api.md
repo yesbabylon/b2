@@ -382,12 +382,31 @@ encoded with `rawurlencode()`:
 ```text
 mysql%3A5.7.44.tar
 phpmyadmin%2Fphpmyadmin%3A5.2.1.tar
-equalframework%2Fequal%3A2.0.0.tar
+b2-equal%3A2.0-r2.tar
 ```
 
 Each inner `.tar` is produced independently by `docker save`, allowing missing
 images to be extracted and loaded without passing already installed image tags to
 Docker.
+
+The image list is derived from the instance's existing Docker Compose
+containers. Stopped containers are included. An image that is declared only in
+the Compose file, but for which no container has been created, is not included.
+
+The backup contains images only. It does not contain containers, volumes,
+instance data, Compose files, runtime configuration, host infrastructure or a
+B2 checksum/index for the outer archive. The `manifest.json` found inside an
+inner Docker archive belongs to Docker's archive format and is not the B2 image
+manifest described in
+[B2 Docker image versioning](docker-image-versioning.md).
+
+This archive is also different from the single compressed `docker save` stream
+created by `tools/host-docker_images-export.sh`. Consequently,
+`tools/host-docker_images-import.sh` must not be used to load an instance stack
+backup; use `/instance/integrate-backup-stack` instead.
+
+For the complete relationship between image backups, data backups and host
+configuration, see [B2 instance migration and offline recovery](instance-migration.md).
 
 ### POST _/instance/backup-stack_
 
@@ -564,7 +583,7 @@ Example response:
 {
   "result": "backup_stack_integrated",
   "integrated": [
-    "equalframework/equal:2.0.0"
+    "b2-equal:2.0-r2"
   ],
   "skipped": [
     "mysql:5.7.44",
