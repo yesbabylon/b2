@@ -68,8 +68,20 @@ function instance_create(array $data): array {
         throw new InvalidArgumentException("invalid_PASSWORD", 400);
     }
 
-    if(isset($data['CIPHER_KEY']) && (!is_string($data['CIPHER_KEY']) || strlen($data['CIPHER_KEY']) !== 32)) {
-        throw new InvalidArgumentException("invalid_CIPHER_KEY", 400);
+    if(isset($data['CIPHER_KEY'])) {
+        $cipher_key = is_string($data['CIPHER_KEY'])
+            ? base64_decode($data['CIPHER_KEY'], true)
+            : false;
+
+        if(
+            $cipher_key === false
+            || strlen($cipher_key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES
+            || base64_encode($cipher_key) !== $data['CIPHER_KEY']
+        ) {
+            throw new InvalidArgumentException("invalid_CIPHER_KEY", 400);
+        }
+
+        $data['CIPHER_KEY'] = bin2hex($cipher_key);
     }
 
     if(isset($data['HTTPS_REDIRECT']) && !in_array($data['HTTPS_REDIRECT'], ['redirect', 'noredirect'])) {
@@ -101,7 +113,7 @@ function instance_create(array $data): array {
     }
 
     $default_data = [
-        'CIPHER_KEY'        => md5(bin2hex(random_bytes(32))),
+        'CIPHER_KEY'        => bin2hex(sodium_crypto_secretbox_keygen()),
         'INSTANCE_TYPE'     => 'equal',
         'HTTPS_REDIRECT'    => 'noredirect',
         'MEM_LIMIT'         => '1000M',
@@ -164,7 +176,7 @@ function instance_create(array $data): array {
     $explicit_env_keys = [
         'USERNAME'              => "Username should be FQDN as defined in DNS (e.g. example.com)",
         'PASSWORD'              => "Password for the user",
-        'CIPHER_KEY'            => "Cipher key for setting secrets encryption and decryption",
+        'CIPHER_KEY'            => "64-character hexadecimal Secretbox key for secrets encryption and decryption",
         'HTTPS_REDIRECT'        => "Whether HTTP requests should be redirected to their HTTPS equivalent",
         'EXTERNAL_IP_ADDRESS'   => "Relay host public IP address to allow container calling itself",
         'MEM_LIMIT'             => "Memory limit for the container",

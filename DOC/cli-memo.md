@@ -119,7 +119,7 @@ decides when the controller is due.
   - `USERNAME` *(string)*: instance FQDN (max 32 characters due to Linux username limit).
   - `PASSWORD` *(string)*: 8 to 70 characters.
 - **Optional parameters**:
-  - `CIPHER_KEY` *(string)*: exactly 32 characters.
+  - `CIPHER_KEY` *(string)*: canonical Base64 encoding of a 32-byte Secretbox key (44 characters including padding), stored in the instance `.env` as 64 lowercase hexadecimal characters.
   - `HTTPS_REDIRECT` *(string)*: `redirect` or `noredirect`.
   - `MEM_LIMIT` *(string)*: format `\d+[MG]` (examples: `512M`, `2G`).
   - `CPU_LIMIT` *(number / numeric string)*.
