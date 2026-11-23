@@ -114,7 +114,7 @@ enabled   = true
 port      = http,https
 filter    = mediawiki
 banaction = docker-action
-logpath   = /var/log/nginx/access.log*
+logpath   = /var/log/nginx/access.log
 backend   = auto
 usedns    = no
 maxretry  = 5
@@ -126,7 +126,7 @@ enabled   = true
 port      = http,https
 filter    = mediawiki
 banaction = docker-action
-logpath   = /var/log/nginx/access.log*
+logpath   = /var/log/nginx/access.log
 backend   = auto
 usedns    = no
 maxretry  = 10
@@ -139,14 +139,14 @@ enabled  = true
 port     = http,https
 filter   = wp-login
 banaction = docker-action
-logpath  = /var/log/nginx/access.log*
+logpath  = /var/log/nginx/access.log
 
 [wordpress-recidive]
 enabled  = true
 port     = http,https
 filter   = wp-login
 banaction = docker-action
-logpath  = /var/log/nginx/access.log*
+logpath  = /var/log/nginx/access.log
 maxretry = 10
 findtime = 1d
 bantime  = 1w
@@ -156,14 +156,14 @@ enabled  = true
 port     = http,https
 filter   = ps-login
 banaction = docker-action
-logpath  = /var/log/nginx/access.log*
+logpath  = /var/log/nginx/access.log
 
 [prestashop-recidive]
 enabled  = true
 port     = http,https
 filter   = ps-login
 banaction = docker-action
-logpath  = /var/log/nginx/access.log*
+logpath  = /var/log/nginx/access.log
 maxretry = 10
 findtime = 1d
 bantime  = 1w
@@ -173,14 +173,14 @@ enabled  = true
 port     = http,https
 filter   = joomla-login
 banaction = docker-action
-logpath  = /var/log/nginx/access.log*
+logpath  = /var/log/nginx/access.log
 
 [joomla-recidive]
 enabled  = true
 port     = http,https
 filter   = joomla-login
 banaction = docker-action
-logpath  = /var/log/nginx/access.log*
+logpath  = /var/log/nginx/access.log
 maxretry = 10
 findtime = 1d
 bantime  = 1w
@@ -190,14 +190,14 @@ enabled  = true
 port     = http,https
 filter   = eq-login
 banaction = docker-action
-logpath  = /var/log/nginx/access.log*
+logpath  = /var/log/nginx/access.log
 
 [equal-recidive]
 enabled  = true
 port     = http,https
 filter   = eq-login
 banaction = docker-action
-logpath  = /var/log/nginx/access.log*
+logpath  = /var/log/nginx/access.log
 maxretry = 10
 findtime = 1d
 bantime  = 1w
