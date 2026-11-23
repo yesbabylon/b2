@@ -326,7 +326,13 @@ information is read from the targeted application container.
 
 Create a backup of an instance.
 
-The related controller will create 3 files: `backup.sql.gz`, `config.tar`, `filestore.tar.gz`; and place them in a tarball in the `export` folder of the corresponding instance:
+The related controller creates three files: `backup.sql.gz`, `config.tar` and
+`filestore.tar.gz`, then places them in a tarball in the `export` folder of the
+corresponding instance. `filestore.tar.gz` contains the persistent
+`/home/$instance/www` tree mounted at `/var/www/html`; it therefore includes the
+application and framework files as they exist in that instance, independently
+of the Docker image version. Configured exclusions, including Git metadata, are
+not preserved by this backup.
 
 ```
 /home/$instance/export/{$instance}_$timestamp.tar

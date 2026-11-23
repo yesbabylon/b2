@@ -8,12 +8,12 @@ described, released, promoted, deployed and retained.
 
 The policy has five goals:
 
-- **Consistency:** instances on the same application version use the same
-  runtime environment.
-- **Traceability:** each image revision identifies a known set of software
-  components and configuration.
-- **Maintainability:** runtime components can be updated without creating a
-  new application version.
+- **Consistency:** instances using the same image revision use the same runtime
+  environment.
+- **Traceability:** each image revision identifies a known set of runtime
+  software components and configuration.
+- **Maintainability:** runtime components and persistent application files can
+  be updated through independent lifecycles.
 - **Simplicity:** B2 avoids redundant versioning mechanisms and limits the
   number of image variants in circulation.
 - **Recoverability:** an instance or backup can be associated with the image
@@ -44,19 +44,48 @@ a remote registry; it does not change the B2 identity described here.
 
 ### Application version
 
-`version` identifies the major and minor application version for which the
-image's system requirements are validated. It is a compatibility target, not
-an assertion about the exact application patch installed in a container. For
-example:
+`version` identifies the major and minor application version used as the
+reference when the image runtime was qualified. It is a compatibility target,
+not an assertion about the application version currently installed in an
+instance and not an upper bound on that version. For example:
 
-- `b2-equal:2.1` is the image family for eQual 2.1.
-- `b2-wordpress:7.1` is the image family for WordPress 7.1.x.
+- `b2-equal:2.1` is the runtime family qualified with eQual 2.1 as its
+  reference.
+- `b2-wordpress:7.1` is the runtime family qualified with WordPress 7.1 as its
+  reference.
 
-A family can contain several runtime revisions and several patch releases of
-the application framework. Application patch numbers are therefore omitted
-from the image family and from the application component in the manifest. A
-change to the reference major or minor application version starts a new image
-family.
+Application patch numbers are omitted from the image family and from the
+application component in the manifest. When B2 publishes a runtime qualified
+against a different reference major or minor application version, that runtime
+starts a new image family. Updating the application files of an existing
+instance does not rename or rebuild its image.
+
+### Independent application lifecycle
+
+In the standard instance templates, the application tree is stored persistently
+under `/home/<instance>/www` and mounted at `/var/www/html` in the application
+container. Framework updates performed through an application front end or
+another instance-level maintenance procedure modify that persistent tree, not
+the Docker image.
+
+The installed application version can therefore become newer than the
+reference version in the image tag. For example, an instance using
+`b2-wordpress:5.6-r1` can run WordPress 5.8 after an in-application update while
+Debian, Apache, PHP and the other runtime components remain those supplied by
+`b2-wordpress:5.6-r1`.
+
+This separation does not guarantee that every newer application release is
+compatible with an older runtime. After an application upgrade, operators must
+verify its runtime requirements. During planned maintenance, the recommended
+state is to migrate the instance to the current image family and revision
+qualified for the installed application version when one is available.
+
+The standard instance data backup stores the persistent application tree in
+`filestore.tar.gz`, separately from Docker image backups. It preserves the
+application files, but it is not a guarantee that source-control history or
+other excluded metadata is retained. The installed framework version and, when
+available, its source repository and branch are reported by the instance status
+API.
 
 ### Image revision
 
@@ -138,9 +167,12 @@ patch release, Debian codename or Debian patch release.
 
 B2 therefore uses the most specific official WordPress tag available. The
 manifest records the exact runtime versions found in the resulting image, but
-records WordPress itself as the compatible major and minor target, such as
-`7.1`. The upstream tag's lower precision does not alter the B2 revision rule:
-any runtime change requires a new `rN` revision.
+records WordPress itself as the reference major and minor version used to
+qualify that runtime, such as `7.1`. Application files supplied by an upstream
+image may seed an instance, but the persistent application tree is authoritative
+after initialization and can later contain another WordPress version. The
+upstream tag's lower precision does not alter the B2 revision rule: any runtime
+change requires a new `rN` revision.
 
 ### Rules common to all upstream images
 
@@ -148,7 +180,7 @@ Regardless of the upstream image:
 
 - select upstream and runtime component versions as precisely as possible;
 - document the runtime versions actually present in the built image and the
-  application `major.minor` compatibility target;
+  application `major.minor` reference used to qualify it;
 - create a new B2 revision for every runtime change; and
 - never rebuild and replace a published revision under the same tag.
 
@@ -159,29 +191,32 @@ immutable B2 revision tag is the operational image reference.
 
 A B2 image provides a coherent set of runtime components, including the Linux
 distribution, PHP, Apache, PHP extensions, Apache modules and system packages.
-It also declares the major and minor eQual or WordPress version whose system
-requirements are satisfied by that runtime.
+It also declares the major and minor eQual or WordPress version used to qualify
+that runtime. An instance can contain a newer application version when its
+requirements remain compatible with the selected runtime.
 
 ### Record complete runtime versions
 
 Record the complete version of each principal runtime component whenever it is
 available. The manifest describes the built runtime, not merely the versions
 suggested by its upstream tags. Application components are different: their
-`version` identifies a `major.minor` compatibility target and deliberately
-omits the patch number.
+`version` identifies the `major.minor` reference used to qualify the runtime,
+not the version currently installed in an instance, and deliberately omits the
+patch number.
 
 | Component | Example | Meaning |
 | --- | --- | --- |
 | Linux | Debian `13.7` | Version present in the image |
 | PHP | `8.3.36` | Version present in the image |
 | Apache | `2.4.65` | Version present in the image |
-| eQual | `2.1` | Compatible application family |
-| WordPress | `7.1` | Compatible application family |
+| eQual | `2.1` | Application reference used to qualify the runtime |
+| WordPress | `7.1` | Application reference used to qualify the runtime |
 
 All values in this document are illustrative unless stated otherwise. Runtime
 values in a release manifest must be verified in the built image. Application
 targets must be supported by compatibility testing against their declared
-major and minor version.
+major and minor reference version. Compatibility with a newer installed
+application must be checked separately.
 
 ### Linux version
 
@@ -218,8 +253,8 @@ distributions.
 
 ### Changes that require a revision
 
-Every software component or image configuration change creates a new image
-revision.
+Every runtime software component or image configuration change included in the
+image creates a new image revision.
 
 | Change | Result |
 | --- | --- |
@@ -232,8 +267,9 @@ revision.
 | Apache module update | New `rN` revision |
 | System package update | New `rN` revision |
 | Image configuration change | New `rN` revision |
-| Application patch update included in the image | New `rN` revision |
-| Application major or minor target change | New image family |
+| Application files updated only in persistent instance storage | No image change |
+| Application files embedded in the image change | New `rN` revision |
+| Reference application major or minor target changes for a new runtime | New image family |
 
 A single revision may include several changes. Major or minor runtime upgrades
 require appropriate compatibility testing, but do not automatically require a
@@ -253,8 +289,9 @@ For example:
 | `b2-equal:2.1-r2` | 13.6 | 8.3.35 | 2.4.64 | Historical |
 | `b2-equal:2.1-r3` | 13.7 | 8.3.36 | 2.4.65 | Current |
 
-These versions are illustrative. In this example, all eQual 2.1 instances
-should converge on `b2-equal:2.1-r3`.
+These versions are illustrative. In this example, all instances assigned to the
+eQual 2.1 runtime family should converge on `b2-equal:2.1-r3`, even if their
+persisted eQual files have subsequently been updated.
 
 Publishing a revision does not make it current automatically. A revision may
 be built, verified and published before it is promoted. Promotion starts the
@@ -272,10 +309,10 @@ Every B2 application image has a `manifest.json`. Its schema is defined in
 
 The manifest describes the runtime software and conventional paths present in
 the built image. It also guarantees that this runtime satisfies the system
-requirements of the declared eQual or WordPress `major.minor` target. It does
-not guarantee which application patch is installed in a particular container.
-It complements the Dockerfile; it does not duplicate build instructions or
-create a second image versioning mechanism.
+requirements of the declared eQual or WordPress `major.minor` reference target.
+It does not guarantee which application version is installed in a particular
+container. It complements the Dockerfile; it does not duplicate build
+instructions or create a second image versioning mechanism.
 
 The manifest does not contain:
 
@@ -284,7 +321,7 @@ The manifest does not contain:
 - the upstream base image name;
 - an image digest;
 - a manifest schema version; or
-- the installed patch version of eQual or WordPress.
+- the installed version of eQual or WordPress.
 
 ### Structure
 
@@ -387,9 +424,9 @@ current schema defines, among others:
 
 Application components such as `equal` and `wordpress` also require a
 `version`, but use it differently. Their value is the `major.minor` application
-family whose system requirements have been validated against the image. It is
-not the installed application version, and its patch number is intentionally
-omitted because compatibility is defined at the application-family level.
+reference whose system requirements were used to qualify the image. It is not
+the installed application version, does not impose an upper bound on that
+version, and intentionally omits the patch number.
 
 The dictionary can be extended with other components, such as Node.js, Python
 or Nginx, without changing the general manifest structure.
@@ -485,7 +522,8 @@ functional and application compatibility tests.
 
 ## Instance deployment
 
-An instance references the application version and exact image revision:
+An instance selects a runtime family identified by an application reference
+version and an exact image revision:
 
 ```yaml
 services:
@@ -496,6 +534,14 @@ services:
 No additional instance settings select PHP, Apache or Debian versions. New
 instances use the current revision of their image family. After a revision is
 promoted, existing instances are progressively updated to it.
+
+Application updates performed inside the persistent application tree do not
+change this image reference. A container using `b2-wordpress:5.6-r1` can, for
+example, report WordPress 5.8 while continuing to use the Debian, Apache and PHP
+versions fixed by `b2-wordpress:5.6-r1`. This is an accepted transitional state,
+not the preferred long-term maintenance state: the next maintenance operation
+should validate compatibility and select the current image qualified for the
+installed application version when available.
 
 Historical revisions remain available while an active instance, rollback
 procedure, backup or restore procedure still depends on them.
@@ -527,7 +573,8 @@ indefinitely is not a goal.
 
 ## Policy summary
 
-1. An application reference version defines one B2 image family.
+1. An application reference version defines one B2 runtime image family; it
+   does not fix the application version installed in persistent instance files.
 2. Each family has exactly one current revision.
 3. Each revision represents one determined runtime environment.
 4. Every runtime or image configuration change requires a new revision.
@@ -535,13 +582,17 @@ indefinitely is not a goal.
 6. Official PHP base tags include the complete PHP version and Debian
    codename.
 7. WordPress images use the most specific official tag available, while the
-   manifest records WordPress as a `major.minor` compatibility target.
+   manifest records WordPress as the `major.minor` reference used to qualify
+   the runtime.
 8. The manifest records complete Linux, PHP and Apache versions and the
    significant characteristics of other components.
-9. eQual and WordPress component versions omit the patch number and do not
-   guarantee the application version installed in a container.
+9. eQual and WordPress component versions omit the patch number and neither
+   guarantee nor limit the application version installed in a container.
 10. The same manifest structure applies to every application framework.
 11. Instances in one image family converge on a homogeneous runtime.
 12. Instances select a B2 image revision rather than individual runtime
     component versions.
 13. Historical revisions are retained only for as long as they are needed.
+14. Persistent application files can be updated independently of the image;
+    maintenance should subsequently align the image with the installed
+    application version when an appropriate current image is available.

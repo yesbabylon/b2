@@ -26,6 +26,13 @@ objectives and release approvals are outside the scope of this guide.
 the resulting backup contains the database, application configuration and
 filestore. It does not preserve Docker images or recreate the B2 host.
 
+For the standard application templates, the filestore includes the persistent
+`/home/<instance>/www` tree mounted at `/var/www/html`. This tree contains the
+framework and application files actually installed in the instance. Its version
+may be newer than the reference application version in the selected B2 image
+tag because front-end and instance-level updates do not modify the image.
+Configured backup exclusions, including Git metadata, are not preserved.
+
 Data backups are encrypted by default. See the
 [API documentation](api.md#post-instancebackup) for the supported options and
 restore operation.
@@ -148,6 +155,11 @@ Docker host. Exporting it requires `BACKUP_HOST` to be configured.
 9. Restore required certificates and host-local secrets.
 10. Verify the instance status, application version, PHP version, source
     repositories and exposed domains.
+
+If the restored application version is newer than the reference version in its
+image tag, verify the application's runtime requirements. During the same
+maintenance window, prefer moving the instance to the current image family and
+revision qualified for that application version when one is available.
 
 The exact provisioning and restore order can vary by instance type. Avoid
 running an `init.sh` that installs fresh application data when the intention is
