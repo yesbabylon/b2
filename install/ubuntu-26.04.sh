@@ -58,6 +58,20 @@ GREEN='\033[0;32m'
 RED='\033[0;31m'
 NC='\033[0m' # No Color
 
+# A fresh Ubuntu host can still be running unattended-upgrades when this
+# installer starts. Let APT wait for the dpkg frontend lock and stop the
+# installation if the package operation still fails.
+APT_LOCK_TIMEOUT_SECONDS=600
+
+run_apt_get() {
+    DEBIAN_FRONTEND=noninteractive apt-get \
+        -o "DPkg::Lock::Timeout=$APT_LOCK_TIMEOUT_SECONDS" "$@" || {
+        local exit_code=$?
+        echo "Error: apt-get $* failed with exit code $exit_code." >&2
+        exit "$exit_code"
+    }
+}
+
 # Store current directory path
 INSTALL_DIR=$(pwd)
 
@@ -156,7 +170,7 @@ fi
 ############
 
 # Make sure aptitude cache is up-to-date
-apt-get update
+run_apt_get update
 
 # Set timezone to UTC (for sync with containers having UTC as default TZ)
 timedatectl set-timezone UTC
@@ -166,7 +180,7 @@ mv /etc/adduser.conf /etc/adduser.conf.orig
 cp "$INSTALL_DIR"/conf/etc/adduser.conf /etc/adduser.conf
 
 # Install Apache utilities (htpasswd), vnstat (bandwidth monitoring), PHP cli (for API) and FTP service
-DEBIAN_FRONTEND=noninteractive apt-get install -y \
+run_apt_get install -y \
     apache2-utils \
     vnstat \
     php-cli \
@@ -282,7 +296,7 @@ docker exec nginx-proxy nginx -s reload
 ### Install cron ###
 ####################
 
-DEBIAN_FRONTEND=noninteractive apt-get install -y cron
+run_apt_get install -y cron
 
 PHP_SCRIPT="cron.php"
 CRON_CMD="* * * * * cd /root/b2/src && /usr/bin/php $PHP_SCRIPT"
@@ -299,7 +313,7 @@ fi
 ###################
 
 # Install F2B service (#memo - we need to do this after nginx init since F2B relies on nginx log folder)
-DEBIAN_FRONTEND=noninteractive apt-get install -y fail2ban
+run_apt_get install -y fail2ban
 
 cp "$INSTALL_DIR"/conf/etc/fail2ban/jail.local /etc/fail2ban/jail.local
 cp "$INSTALL_DIR"/conf/etc/fail2ban/action.d/* /etc/fail2ban/action.d/
