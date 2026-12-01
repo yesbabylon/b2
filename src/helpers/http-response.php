@@ -10,14 +10,19 @@
  *
  * @param $body
  * @param $status_code
+ * @param array $headers
  * @return void
  */
-function send_http_response($body, $status_code): void {
+function send_http_response($body, $status_code, array $headers = []): void {
     // Set the HTTP response status code
     http_response_code($status_code);
 
     // Set the Content-Type header to indicate JSON response
     header('Content-Type: application/json');
+
+    foreach($headers as $name => $value) {
+        header($name . ': ' . $value);
+    }
 
     $json_response = $body;
 
