@@ -241,6 +241,9 @@ During FMT initialization, `conf/instance/fmt/prepare.php` optionally reads `/ro
 | ├── `host-fail2ban-diagnoseip.sh`         | Show why an IP address was banned by Fail2Ban.             |
 | ├── `host-fail2ban-enable.sh`             | Enable the Fail2Ban service.                               |
 | ├── `host-fail2ban-unbanip.sh`            | Unban an IP address from a Fail2Ban jail.                  |
+| ├── `host-gpg_keypair-generate.sh`        | Generate the host GPG backup key pair.                     |
+| ├── `host-gpg_private_key-import.sh`      | Import a private GPG backup key.                           |
+| ├── `host-gpg_public_key-import.sh`       | Import a public GPG backup key.                            |
 | ├── `host-hostname-set.sh`                | Set the host name.                                         |
 | ├── `host-nginx-reload.sh`                | Reload the NGINX service.                                  |
 | ├── `host-network_private_ip-set.sh`              | Configure the host private IP address.                     |

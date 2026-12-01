@@ -31,6 +31,9 @@ require access to the Docker daemon.
 | `host-fail2ban-disable.sh` | none | Stop and disable Fail2Ban. | root |
 | `host-fail2ban-enable.sh` | none | Deploy repository configuration and enable Fail2Ban. | root |
 | `host-fail2ban-unbanip.sh` | `IP_PATTERN` | Unban an IPv4 address or wildcard pattern. | root |
+| `host-gpg_keypair-generate.sh` | `[--passphrase-file FILE]` | Generate, install and export the GPG key pair used for backup encryption. | root |
+| `host-gpg_private_key-import.sh` | `[--recipient RECIPIENT] PRIVATE_KEY_FILE` | Import a backup decryption key into root's GPG keyring. | root |
+| `host-gpg_public_key-import.sh` | `[--recipient RECIPIENT] PUBLIC_KEY_FILE` | Import a backup encryption key into root's GPG keyring. | root |
 | `host-hostname-set.sh` | `HOSTNAME` | Change the host name and update `/etc/hosts`. | root |
 | `host-nginx-reload.sh` | none | Validate and reload NGINX in `nginx-proxy`. | Docker |
 | `host-network_private_ip-set.sh` | `PRIVATE_IP MAC_ADDRESS` | Replace the host Netplan configuration for its private network. | root |
@@ -68,6 +71,27 @@ outer format: it is a compressed tar archive containing one independent Docker
 
 See [B2 instance migration and offline recovery](../DOC/instance-migration.md)
 for the complete recovery workflow and its limits.
+
+## Backup encryption key pair
+
+`host-gpg_keypair-generate.sh` defaults its recipient to the current hostname,
+matching the lookup performed by `src/controllers/instance/backup.php`. It
+installs the generated key in `/root/.gnupg` and exports armored copies to
+`/root/b2/keyring/gpg-public-key.pgp` and
+`/root/b2/keyring/gpg-private-key.pgp`. These identity, key-size, expiry and
+output settings match the GPG key generation performed by the B2 installer.
+
+Run it interactively on the B2 host so the passphrase is not exposed in the
+process list or shell history:
+
+```bash
+sudo /root/b2/tools/host-gpg_keypair-generate.sh
+```
+
+For non-interactive provisioning, place the passphrase in a root-readable file
+and pass its path with `--passphrase-file`. The output files and any matching
+key already present in root's keyring cause the command to stop rather than
+overwrite existing key material.
 
 ## Instance tools
 
