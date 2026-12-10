@@ -1,8 +1,10 @@
 #!/bin/bash
-cd packages
+set -e
+# Synchronize eQual
 git pull
-cd ..
-git pull
+# Synchronize packages
+git -C packages fetch
+git -C packages reset --hard "@{u}"
 ./equal.run --do=init_package --package=core --force=true
 ./equal.run --do=init_package --package=identity --force=true
 ./equal.run --do=init_package --package=sale --force=true
