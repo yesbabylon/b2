@@ -1,0 +1,2 @@
+# Allow instance accounts to run only the restricted, argument-free login shell.
+%b2-instance-shell ALL=(root) NOPASSWD: /usr/local/bin/ssh-login ""

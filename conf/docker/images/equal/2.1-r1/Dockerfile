@@ -1,4 +1,4 @@
-FROM php:8.5.12-apache-trixie
+FROM php:8.5.14-apache-trixie
 LABEL   Description="eQual 2.1 with Apache, PHP, OPcache, and required dependencies" \
                 Maintainer="Cedric Francoys <cedricfrancoys@gmail.com>" \
                 License="Apache License 2.0" \

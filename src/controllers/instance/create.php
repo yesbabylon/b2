@@ -150,8 +150,8 @@ function instance_create(array $data): array {
     exec("id -u $USERNAME >/dev/null 2>&1 || adduser --force-badname --disabled-password --gecos ',,,' $USERNAME");
     exec("echo '$USERNAME:$PASSWORD' | chpasswd");
 
-    // add user to docker group
-    exec("usermod -a -G docker $USERNAME");
+    // allow user to open the restricted shell of its instance
+    exec("usermod -a -G b2-instance-shell $USERNAME");
 
     // add user directories
     exec("mkdir -p /home/$USERNAME/import /home/$USERNAME/export /home/$USERNAME/www");
@@ -245,11 +245,18 @@ function instance_create(array $data): array {
         }
 	}
 
-    // replace {{db_ID}} in docker-compose.yml
+    // Replace instance- and host-specific placeholders in docker-compose.yml.
     $hash = substr(md5($USERNAME), 0, 5);
     $docker_compose_path = "/home/$USERNAME/docker-compose.yml";
     $docker_compose_content = file_get_contents($docker_compose_path);
-    $docker_compose_content = str_replace("{{db_ID}}", 'db_'.$hash, $docker_compose_content);
+    $docker_compose_content = strtr($docker_compose_content, [
+        '{{db_ID}}'                => 'db_'.$hash,
+        '{{host_BACKUP_HOST}}'     => (string) getenv('BACKUP_HOST'),
+        '{{host_REPLICA_HOST}}'    => (string) getenv('REPLICA_HOST'),
+        '{{host_PUBLIC_IP}}'       => (string) getenv('PUBLIC_IP'),
+        '{{host_PRIVATE_IP}}'      => (string) getenv('PRIVATE_IP'),
+        '{{host_INSTANCES_COUNT}}' => (string) count(get_instances())
+    ]);
     file_put_contents($docker_compose_path, $docker_compose_content);
 
     file_put_contents($log_file, "Instance successfully created.\n", FILE_APPEND | LOCK_EX);

@@ -41,9 +41,7 @@ if(empty($data['USERNAME']) || !is_string($data['USERNAME'])) {
 
 $USERNAME = $data['USERNAME'];
 
-if(empty($data['AUTH_SECRET_KEY'])) {
-    $data['AUTH_SECRET_KEY'] = bin2hex(random_bytes(32));
-}
+$data['AUTH_SECRET_KEY'] = bin2hex(random_bytes(32));
 
 
 $allowed_instance_subtypes = ['global', 'agency'];

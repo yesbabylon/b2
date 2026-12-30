@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# deprecated - use a more recent install script
+
 # ============================================================
 # Script Name: B2 Host Setup
 # Description: This script automates the installation of all

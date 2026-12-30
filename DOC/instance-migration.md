@@ -28,9 +28,9 @@ filestore. It does not preserve Docker images or recreate the B2 host.
 
 For the standard application templates, the filestore includes the persistent
 `/home/<instance>/www` tree mounted at `/var/www/html`. This tree contains the
-framework and application files actually installed in the instance. Its version
-may be newer than the reference application version in the selected B2 image
-tag because front-end and instance-level updates do not modify the image.
+framework and application files actually installed in the instance.
+For eQual, the backed-up `VERSION` file identifies the installed release.
+Its major and minor version determine the image family needed for restore.
 Configured backup exclusions, including Git metadata, are not preserved.
 
 Data backups are encrypted by default. See the
@@ -138,6 +138,10 @@ Docker host. Exporting it requires `BACKUP_HOST` to be configured.
    ```
 
 6. Confirm that the instance Compose file selects the intended image tags.
+   For eQual, select a family that matches the major and minor version in
+   the data backup. For example, an eQual `2.1.x` backup requires a
+   `b2-equal:2.1-rN` image.
+   See the [eQual compatibility checks](docker-image-versioning.md#equal-compatibility-checks).
 7. Create and start the containers without running the application initializer:
 
    ```bash
@@ -156,10 +160,10 @@ Docker host. Exporting it requires `BACKUP_HOST` to be configured.
 10. Verify the instance status, application version, PHP version, source
     repositories and exposed domains.
 
-If the restored application version is newer than the reference version in its
-image tag, verify the application's runtime requirements. During the same
-maintenance window, prefer moving the instance to the current image family and
-revision qualified for that application version when one is available.
+If the restored WordPress version is newer than the reference in its image
+tag, verify the application's runtime requirements. During the same
+maintenance window, select the current image qualified for that WordPress
+version when one is available.
 
 The exact provisioning and restore order can vary by instance type. Avoid
 running an `init.sh` that installs fresh application data when the intention is
@@ -185,6 +189,8 @@ Before considering the migration complete, verify that:
 - `docker compose config` resolves without errors;
 - all expected containers start and remain healthy;
 - the restored application and database versions are correct;
+- for eQual, the restored application's major and minor version matches the
+  selected image family;
 - persistent files and configuration are present;
 - reverse-proxy routing and TLS certificates work as expected;
 - host-local secrets have the expected ownership and permissions; and

@@ -1,7 +1,7 @@
 # This file is part of the B2 package <http://github.com/yesbabylon/b2>
 # Some Rights Reserved, Yesbabylon, 2026
 # Licensed under MIT License <https://opensource.org/licenses/MIT>
-# 
+#
 # Docker Compose file template for setting up an eQual framework environment
 #
 # This setup includes:
@@ -60,7 +60,7 @@ services:
       - ./php.ini:/usr/local/etc/php/conf.d/custom.ini
       - ./mpm_prefork.conf:/etc/apache2/mods-available/mpm_prefork.conf
     extra_hosts:
-      # If instance calls itself through HTTP, force sending the requests to the reverse proxy
+      # If instance calls itself through HTTP, force sending the requests to the reverse proxy (ip_protected or ip_public)
       - "${USERNAME}:${EXTERNAL_IP_ADDRESS}"
     environment:
       - EQ_HOST_NAME=${USERNAME}

@@ -127,10 +127,11 @@ function instance_backup(array $data): array {
         },
         $filestore_excludes
     ));
-    $compress_filestore = "cd /home/$instance && tar $filestore_exclude_options -cvzf $tmp_backup_dir/filestore.tar.gz www";
-    exec($compress_filestore);
+    $create_filestore_archive = "cd /home/$instance && tar $filestore_exclude_options -cvzf $tmp_backup_dir/filestore.tar.gz www";
+    exec($create_filestore_archive);
 
-    // (commented - see above) Restart docker containers
+    // #commented - see above
+    // Restart docker containers
     // exec("docker compose -f $docker_file_path start");
     instance_disable_maintenance_mode($instance);
 

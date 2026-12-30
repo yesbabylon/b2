@@ -1,4 +1,34 @@
 #!/bin/bash
-container_name=`whoami`
-instance_gid=$(id -g)
-docker exec -it -u "0:${instance_gid}" $container_name /bin/bash
+set -euo pipefail
+
+# Reject remote commands and unexpected arguments.
+if [[ "$#" -ne 0 ]]; then
+    printf "Remote commands are not allowed.\n" >&2
+    exit 126
+fi
+
+# Re-run this restricted login shell as root through its exact sudo rule.
+if [[ "$EUID" -ne 0 ]]; then
+    exec /usr/bin/sudo -n -- /usr/local/bin/ssh-login
+fi
+
+container_name="${SUDO_USER:-}"
+if [[ -z "$container_name" || "$container_name" == "root" ]]; then
+    printf "Unable to identify the instance account.\n" >&2
+    exit 1
+fi
+
+if ! /usr/bin/getent passwd "$container_name" >/dev/null; then
+    printf "Unknown instance account.\n" >&2
+    exit 1
+fi
+
+instance_gid=$(/usr/bin/id -g -- "$container_name")
+docker_host="unix:///var/run/docker.sock"
+
+if [[ "$(/usr/bin/docker --host "$docker_host" inspect --format '{{.State.Running}}' "$container_name" 2>/dev/null)" != "true" ]]; then
+    printf "Instance container is not running.\n" >&2
+    exit 1
+fi
+
+exec /usr/bin/docker --host "$docker_host" exec -it -u "0:${instance_gid}" "$container_name" /bin/bash

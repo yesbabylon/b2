@@ -278,6 +278,9 @@ HTTP credentials. Repository and branch values are `null` when the source
 directory is not the root of a Git repository. Framework and source
 information is read from the targeted application container.
 
+For eQual, compare `config.version` with the family in `config.image` when
+checking compatibility. See the [eQual compatibility checks](docker-image-versioning.md#equal-compatibility-checks).
+
 ```json
 {
   "instant": {
@@ -299,12 +302,12 @@ information is read from the targeted application container.
     "image": "b2-equal:2.1-r1",
     "type": "equal",
     "framework": "equal",
-    "version": "2.0.1",
+    "version": "2.1.1",
     "sources": [
       {
         "path": "/var/www/html",
         "repository": "https://github.com/equalframework/equal.git",
-        "branch": "2.0.1"
+        "branch": "2.1.1"
       },
       {
         "path": "/var/www/html/packages",

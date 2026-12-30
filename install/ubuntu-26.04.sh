@@ -134,6 +134,7 @@ GPG_EMAIL="$(hostname)@b2.host"
 
 echo 'PermitRootLogin yes
 PasswordAuthentication yes
+PermitUserRC no
 ClientAliveInterval 600
 ClientAliveCountMax 0' > /etc/ssh/sshd_config.d/10-settings.conf
 
@@ -179,12 +180,13 @@ timedatectl set-timezone UTC
 mv /etc/adduser.conf /etc/adduser.conf.orig
 cp "$INSTALL_DIR"/conf/etc/adduser.conf /etc/adduser.conf
 
-# Install Apache utilities (htpasswd), vnstat (bandwidth monitoring), PHP cli (for API) and FTP service
+# Install Apache utilities (htpasswd), vnstat (bandwidth monitoring), PHP cli (for API), FTP service and sudo
 run_apt_get install -y \
     apache2-utils \
     vnstat \
     php-cli \
     vsftpd \
+    sudo \
     ca-certificates \
     curl \
     gnupg
@@ -240,9 +242,12 @@ systemctl restart docker
 # Make sure docker starts on boot
 systemctl enable docker
 
-# Install SSH login shell
-cp "$INSTALL_DIR"/conf/ssh-login /usr/local/bin/ssh-login
-chmod +x /usr/local/bin/ssh-login
+# Install the restricted SSH login shell and its exact sudo rule
+groupadd --system b2-instance-shell
+install -o root -g root -m 0755 "$INSTALL_DIR"/conf/ssh-login /usr/local/bin/ssh-login
+install -d -o root -g root -m 0755 /etc/sudoers.d
+install -o root -g root -m 0440 "$INSTALL_DIR"/conf/etc/sudoers.d/b2-instance-shell /etc/sudoers.d/b2-instance-shell
+visudo -cf /etc/sudoers.d/b2-instance-shell
 
 # Copy temporary self-signed certs (required for nginx to use correct https template)
 mkdir -p /srv/docker/nginx/certs
